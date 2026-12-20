@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Notes bank</title>
+<title>Notes bank</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#191919"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Notes bank"><link rel="icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#37352f,#e6e6e4);--mute:light-dark(#787774,#9b9b9b);--line:light-dark(#e9e9e7,#2f2f2f);--hov:light-dark(#f1f1ef,#252525)}
 *{box-sizing:border-box}
@@ -33,4 +33,5 @@ p{color:var(--mute);margin:0 0 24px}
 <a href="learn.html"><b>Learn by MCQ</b><span>All 4 Notion chapters, line by line. Every line is an MCQ in your own words.</span></a>
 <a href="quiz.html"><b>Practice quiz</b><span>Fill in the blanks and MCQs, topic by topic.</span></a>
 <a href="game.html"><b>Diode quest</b><span>Play the same questions as a game with levels, lives and a timer.</span></a>
-</div></body></html>
+</div><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>

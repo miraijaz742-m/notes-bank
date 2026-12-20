@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Diode quest</title>
+<title>Diode quest</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#191919"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Notes bank"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="A quiz game on signals, semiconductors, diodes, breakdown, Zener regulators, photodiodes and rectifiers. Players clear ten levels in order, one question at a time, with three lives, points, streak bonuses and a per-question timer. Minimal black, white and grey Notion-style look, like a flashcard arcade game.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#37352f,#e6e6e4);--mute:light-dark(#787774,#9b9b9b);--line:light-dark(#e9e9e7,#2f2f2f);--hov:light-dark(#f1f1ef,#252525);--soft:light-dark(#f7f7f5,#202020)}
@@ -278,4 +278,5 @@ app.addEventListener("submit",e=>{e.preventDefault();const x=G.qs[G.n];const v=x
  judge(v.every((s,j)=>x.q[1][j].split("|").map(norm).includes(norm(s))))});
 menu();
 }
-</script></body></html>
+</script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
