@@ -8,9 +8,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-
 .w{max-width:680px;margin:0 auto;padding:56px 16px}
 h1{font-size:clamp(30px,6vw,40px);line-height:1.15;margin:0 0 6px}
 p{color:var(--mute);margin:0 0 24px}
-a{display:block;padding:16px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;color:var(--ink);text-decoration:none}
-a:hover{background:var(--hov)}a b{display:block;font-size:18px}a span{color:var(--mute);font-size:15px}
-</style></head><body><div class="w">
+.w>a{display:block;padding:16px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;color:var(--ink);text-decoration:none}
+.w>a:hover{background:var(--hov)}.w>a b{display:block;font-size:18px}.w>a span{color:var(--mute);font-size:15px}
+.site{position:sticky;top:0;z-index:9;display:flex;gap:4px;align-items:center;padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}.site b{margin-right:auto;padding-right:12px;white-space:nowrap}.site a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:0;margin:0;border-radius:4px;color:var(--mute);text-decoration:none;font-size:15px}.site a:hover{background:var(--hov)}.site a[aria-current]{color:var(--ink);background:var(--hov);font-weight:600}
+</style></head><body>
+<nav class="site"><b>Notes bank</b><a href="index.html" aria-current="page">Home</a><a href="quiz.html">Practice quiz</a><a href="game.html">Diode quest</a></nav><div class="w">
 <h1>Notes bank</h1>
 <p>Practice for signals, semiconductors, diodes, breakdown, Zener regulators, photodiodes and rectifiers.</p>
 <a href="quiz.html"><b>Practice quiz</b><span>Fill in the blanks and MCQs, topic by topic.</span></a>
