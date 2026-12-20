@@ -89,7 +89,7 @@ details.sec>.in{padding:0 0 8px 22px}
 <nav class="tabbar" aria-label="Sections"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="learn.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>Learn</a><a href="quiz.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Quiz</a><a href="game.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/></svg>Game</a></nav>
 <div class="w">
 <h1 class="t">Learn by MCQ</h1>
-<p class="m intro">Your notes, one line at a time. Each line becomes an MCQ in the same words; answer it and the line joins the notes below, so you learn the whole chapter in its flow.</p>
+<p class="m intro">Read each part of your notes, then answer real theory MCQs on it. Get them right to unlock the next part, so you learn the whole chapter in its flow.</p>
 <div class="pick"><label for="chap">Chapter</label><select id="chap"></select></div>
 <div class="top"><div class="bar"><i id="pb"></i></div><div class="stat" id="stat"></div></div>
 <div id="doc"></div>
@@ -97,142 +97,106 @@ details.sec>.in{padding:0 0 8px 22px}
 </div>
 <script src="notes.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="mcq1.js"></script>
+<script src="mcq2.js"></script>
+<script src="mcq3.js"></script>
 <script>
 {
-const STOP=new Set("the a an and or of to in is are be by for with as at on from its it this that their they which when into than then each all any can also used use using while such other between under over per one two three more most only not no has have been being same both these those through without about".split(" "));
-const BAD=/^(difference|validity|applications?|important|quick|chapter|numerical|formal|explain|and\b|statement|types?\b|comparison|introduction|summary|conclusion|working|definition|explanation|mathematical|remember|advantages|procedure|principle|answer|q\.|state and|most|exam|relationship|nature|magnitude|condition|maximum power$|required|load current|charge carriers in|what is|from the|graph)/i;
-const GEN=new Set(["symbol","si unit","unit","function","examples","applications","definition","statement","main characteristic","result","question","exam tip","remember"]);
+const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tex=(s,d)=>{try{return katex.renderToString(s,{displayMode:d,throwOnError:false})}catch(e){return esc(s)}};
 const fmt=s=>esc(s).replace(/\$([^$]+)\$/g,(_,m)=>tex(m.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"'),false));
-let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const clean=h=>h.replace(/^(Q\.\s*)?([0-9]+(\.[0-9]+)*\.?|[A-Z]\.)\s+/,"").replace(/:$/,"").trim();
+const norm=s=>s.replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+const shuf=(a,seed)=>{a=a.slice();let x=seed||1;const r=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=a.length;i>1;){const j=r()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function build(ch){
- const L=ch.s.trim().split("\n").map(r=>{const i=r.indexOf("|");return{k:r.slice(0,i),x:r.slice(i+1)}});
- // term pools
- const lab={},terms=new Set(),labels=[],nums=new Set(),eqs=[],items=[];
- L.forEach(l=>{
-  if(/^h/.test(l.k)){const h=clean(l.x);h.split(/\s+and\s+|\s*\(|\)\s*|:\s*/).forEach(p=>{p=p.trim();if(p.length>2&&p.split(" ").length<=4&&!BAD.test(p))terms.add(p)})}
-  const m=l.x.match(/^([^:$]{2,40}):\s+(.+)/);if(m&&(m[1].split(" ").length>4||/^(It|The|They|This|In|For|At|When)\b/.test(m[1])))m[1]="";
-  if(m&&m[1]&&!GEN.has(m[1].toLowerCase()))labels.push(m[1]);
-  if(m&&m[1]&&GEN.has(m[1].toLowerCase()))(lab[m[1].toLowerCase()]=lab[m[1].toLowerCase()]||[]).push(m[2]);
-  (l.x.replace(/\$[^$]*\$/g,"").match(/(?:≈\s*)?\d+(?:\.\d+)?\s*(?:%|V|mV|Hz|°)?/g)||[]).forEach(n=>{n=n.trim();if(n&&!/^[0-9]$/.test(n)||/[%V°]/.test(n))nums.add(n)});
-  if(l.k=="eq")eqs.push(l.x);
- });
- // frequent words
- const cnt={};L.forEach(l=>{if(/^(p|li)$/.test(l.k))new Set(l.x.replace(/\$[^$]*\$/g,"").toLowerCase().match(/[a-z][a-z-]{4,}/g)||[]).forEach(w=>{if(!STOP.has(w))cnt[w]=(cnt[w]||0)+1})});
- const T=[...terms],TL=T.map(t=>t.toLowerCase());
- const HW=[...new Set([...T,...labels].join(" ").toLowerCase().match(/[a-z][a-z-]{3,}/g)||[])].filter(w=>!STOP.has(w));
- const words=[...new Set(HW.concat(Object.keys(cnt).filter(w=>cnt[w]>=3)))].filter(w=>HW.includes(w));
- // list groups
- let gid=0,tid=0,prevK="";L.forEach(l=>{if(l.k=="li"){if(prevK!="li")gid++;l.g=gid}if(l.k=="th")tid++;if(l.k=="tr")l.t=tid;prevK=l.k});
- const lis=L.filter(l=>l.k=="li");
- let head="",th=null,ctx="";
- const out=[];
- const pick=(pool,ans,n,avoid)=>{const a=ans.toLowerCase();let c=shuf([...new Set(pool)].filter(p=>p&&p.toLowerCase()!=a&&!(avoid||"").toLowerCase().includes(p.toLowerCase())));
-  c.sort((x,y)=>Math.abs(x.length-ans.length)-Math.abs(y.length-ans.length));c=shuf(c.slice(0,8)).slice(0,n);return c};
- L.forEach((l,i)=>{
-  seed=i*7919+ch.id.length*31+1;
-  if(/^h/.test(l.k)){head=clean(l.x);th=null}
-  const it={k:l.k,x:l.x,i,hd:head};
-  if(l.k=="c")ctx=l.x;
-  if(l.k=="th")th=l.x.split(" | ");
-  if(/^(h|c|th)/.test(l.k)){out.push(it);return}
-  // build question
-  if(l.k=="eq"){
-   it.qk="Formula";it.stem=(ctx?ctx+" — ":"")+"Which formula is in your notes under “"+head+"”?";it.ctxHead=head;
-   const o=pick(eqs,l.x,3,"");it.opts=shuf([l.x,...o]);it.ans=l.x;it.math=true;ctx="";out.push(it);return}
-  ctx="";
-  if(l.k=="tr"){
-   const cells=l.x.split(" | ");const col=1+(rnd()*(cells.length-1)|0);
-   const pool=[];L.forEach(r=>{if(r.k=="tr"&&r!==l&&r.t==l.t){const c=r.x.split(" | ");if(c[col])pool.push(c[col])}});if(new Set(pool).size<4)L.forEach(r=>{if(r.k=="tr"&&r!==l&&r.t==l.t)r.x.split(" | ").slice(1).forEach(z=>pool.push(z))});if(new Set(pool).size<4)L.forEach(r=>{if(r.k=="tr"&&r!==l&&r.t!=l.t&&/\$/.test(r.x)==/\$/.test(cells[col]))pool.push(r.x.split(" | ").pop())});
-   it.cells=cells;it.col=col;it.ans=cells[col];it.qk="Table";it.th=th;
-   const o=pick(pool.slice(0,40),it.ans,3,"");it.opts=shuf([it.ans,...o]);it.math=/\$/.test(it.ans);out.push(it);return}
-  const plain=l.x;
-  // label line
-  let span=null;let m=plain.match(/^([^:$]{2,40}):\s+(.+)/);if(m&&(m[1].split(" ").length>4||/^(It|The|They|This|In|For|At|When)\b/.test(m[1])))m=null;
-  if(m){const g=m[1].toLowerCase();if(GEN.has(g)){if(m[2].split(" ").length<=10&&!/\$/.test(m[2])&&(lab[g]||[]).filter(v=>v!==m[2]).length>=3){span=[m[1].length+2,m[2]];it.pool=lab[g]}}
-   else{span=[0,m[1]];it.pool=labels}}
-  if(!span&&l.k=="li"&&plain.replace(/\$[^$]*\$/g,"x").split(" ").length<=4){
-   it.qk="List";it.stem="Which of these is listed under “"+head+"”?";it.ans=plain;
-   const o=pick(lis.filter(z=>z.g!==l.g).map(z=>z.x),plain,3,"");it.opts=shuf([plain,...o]);it.math=/\$/.test(plain);out.push(it);return}
-  if(!span){const low=plain.toLowerCase();let best=null,bs=-1e9;
-   const nm=plain.replace(/\$[^$]*\$/g,s=>" ".repeat(s.length)).match(/(≈\s*)?\d+(\.\d+)?\s*(%|mV|V|Hz|°)?/);
-   if(nm&&(nm[0].trim().length>1||/[%V°]/.test(nm[0]))){span=[nm.index,nm[0].trim()];it.pool=[...nums]}
-   else{TL.forEach((t,j)=>{const p=low.indexOf(t);if(p<0)return;const ok=(p==0||/\W/.test(low[p-1]))&&(p+t.length==low.length||/\W/.test(low[p+t.length]));if(!ok)return;const s=t.length*2-p/30;if(s>bs){bs=s;best=[p,plain.substr(p,t.length)]}});
-    if(best&&best[1].length>2){span=best;it.pool=T}
-    else{words.forEach(w=>{const re=new RegExp("\\b"+w+"\\b","i"),mm=re.exec(plain.replace(/\$[^$]*\$/g,s=>" ".repeat(s.length)));if(mm){const s=w.length*2+cnt[w];if(s>bs){bs=s;best=[mm.index,plain.substr(mm.index,w.length)]}}});
-     if(best){span=best;it.pool=HW}}}}
-  if(!span){it.qk="Statement";it.stem="Which line is in your notes under “"+head+"”?";it.ans=plain;
-   const o=pick(L.filter(z=>/^(p|li)$/.test(z.k)&&z!==l).map(z=>z.x),plain,3,"");it.opts=shuf([plain,...o]);it.math=true;out.push(it);return}
-  const [p,a]=span;const at=plain.indexOf(a,p);it.pre=plain.slice(0,at);it.post=plain.slice(at+a.length);it.ans=a;it.qk="Fill the blank";
-  let pool=(it.pool&&it.pool.length?it.pool:T);let o=pick(pool,a,3,plain);
-  if(o.length<3)o=o.concat(pick(T.concat(words),a,3-o.length,plain+o.join(" ")));
-  if(/^[A-Z]/.test(a))o=o.map(z=>z[0].toUpperCase()+z.slice(1));else if(/^[a-z]/.test(a))o=o.map(z=>/[A-Z]{2}|[A-Z]\w*\s+[A-Z]{2}/.test(z)?z:z.toLowerCase());
-  it.opts=shuf([a,...o]);it.math=/\$/.test(a);out.push(it);
- });
- return out;
-}
-const CH=window.CHAPTERS.map(c=>({...c,items:build(c)}));window.__CH=CH;
-const K="learn-mcq-v1";let S={c:0,p:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+// ---- build chapters: notes split into sections, MCQs attached to the matching heading ----
+const CH=CHAPTERS.map(c=>{
+ const secs=[];let th=null;
+ for(const raw of c.s.split("\n")){if(!raw.trim())continue;const i=raw.indexOf("|");const k=raw.slice(0,i),x=raw.slice(i+1);
+  const l={k,x};
+  if(/^h/.test(k)){secs.push({h:l,lines:[],qs:[]});th=null;continue}
+  if(!secs.length)secs.push({h:null,lines:[],qs:[]});
+  if(k=="th")th=x.split(" | ");
+  if(k=="tr"){l.cells=x.split(" | ");l.th=th}
+  secs[secs.length-1].lines.push(l)}
+ let p=0,cur=null;const miss=[];
+ for(const raw of (window.MCQ&&MCQ[c.id]||"").split("\n")){const t=raw.trim();if(!t)continue;
+  if(t[0]=="#"){const h=norm(t.slice(1));let j=p;while(j<secs.length&&!(secs[j].h&&norm(secs[j].h.x)==h))j++;
+   if(j<secs.length){cur=secs[j];p=j+1}else{miss.push(t);cur=cur||secs[0]}continue}
+  const f=t.split("|");if(f.length<3||!cur)continue;cur.qs.push({q:f[0],a:f[1],w:f.slice(2)})}
+ if(miss.length)console.warn(c.id,"headings not matched:",miss);
+ // units: run of sections ending with one that has questions
+ const units=[];let u=[];secs.forEach((s,i)=>{u.push(i);if(s.qs.length){units.push(u);u=[]}});if(u.length)units.push(u);
+ const qs=[];units.forEach((u,ui)=>u.forEach(si=>secs[si].qs.forEach((q,qi)=>{q.id=si+"-"+qi;q.sec=secs[si];q.unit=ui;qs.push(q)})));
+ return {id:c.id,t:c.t,secs,units,qs};
+});
+window.__CH=CH;
+
+// ---- state ----
+const KEY="learn-mcq-v2";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.c=S.c||0;S.p=S.p||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const st=()=>S.p[CH[S.c].id]||(S.p[CH[S.c].id]={n:0,r:{}});
-const $=id=>document.getElementById(id);
-function lineHTML(it,res){
- const miss=res===0?" miss":"";
- const hl=s=>`<span class="ans">${fmt(s)}</span>`;
- if(/^h1$/.test(it.k))return `<div class="l h1">${fmt(it.x)}</div>`;
- if(/^h2$/.test(it.k))return `<div class="l h2">${fmt(it.x)}</div>`;
- if(/^h3$/.test(it.k))return `<div class="l h3">${fmt(it.x)}</div>`;
- if(it.k=="c")return `<div class="l c">${fmt(it.x)}</div>`;
- if(it.k=="th")return `<div class="l tr th">${it.x.split(" | ").map(c=>`<span>${fmt(c)}</span>`).join("")}</div>`;
- if(it.k=="eq")return `<div class="l eq${miss}">${tex(it.x,true)}</div>`;
- if(it.k=="tr")return `<div class="l tr${miss}">${it.cells.map((c,j)=>`<span${it.th&&it.th[j]?` data-l="${esc(it.th[j])}"`:""}>${j==it.col?hl(c):fmt(c)}</span>`).join("")}</div>`;
- const body=it.pre!=null?fmt(it.pre)+hl(it.ans)+fmt(it.post):hl(it.x);
- return `<div class="l${it.k=="li"?" li":""}${miss}">${body}</div>`;
-}
-function qHTML(it){
- let stem;
- if(it.k=="tr")stem=`<div class="tr th">${it.th?it.th.map(c=>`<span>${fmt(c)}</span>`).join(""):""}</div><div class="tr">${it.cells.map((c,j)=>`<span${it.th&&it.th[j]?` data-l="${esc(it.th[j])}"`:""}>${j==it.col?'<span class="blank">&nbsp;</span>':fmt(c)}</span>`).join("")}</div>`;
- else if(it.pre!=null)stem=fmt(it.pre)+'<span class="blank">&nbsp;</span>'+fmt(it.post);
- else stem=fmt(it.stem);
- const o=it.opts.map((x,j)=>`<button data-o="${j}">${it.k=="eq"?tex(x,false):fmt(x)}</button>`).join("");
- return `<div class="q" id="card"><div class="k">${it.qk} · ${fmt(it.hd||"")}</div><div class="s">${stem}</div><div class="opts">${o}</div><div id="fb"></div></div>`;
-}
+let tried=[];
+
+function lineHTML(l){
+ const x=l.x;
+ switch(l.k){
+  case"h1":return `<div class="h1">${fmt(x)}</div>`;
+  case"h2":return `<div class="h2">${fmt(x)}</div>`;
+  case"h3":return `<div class="h3">${fmt(x)}</div>`;
+  case"eq":return `<div class="eq">${tex(x,true)}</div>`;
+  case"li":return `<div class="l li">${fmt(x)}</div>`;
+  case"c":return `<div class="l">${fmt(x)}</div>`;
+  case"th":return `<div class="tr th">${x.split(" | ").map(c=>`<span>${fmt(c)}</span>`).join("")}</div>`;
+  case"tr":return `<div class="tr">${l.cells.map((c,j)=>`<span${l.th&&l.th[j]?` data-l="${esc(l.th[j])}"`:""}>${fmt(c)}</span>`).join("")}</div>`;
+  default:return `<div class="l">${fmt(x)}</div>`}}
+const secHTML=s=>(s.h?lineHTML(s.h):"")+s.lines.map(lineHTML).join("");
+
 function render(scroll){
- const ch=CH[S.c],s=st(),its=ch.items;
+ const ch=CH[S.c],s=st();
  $("chap").innerHTML=CH.map((c,i)=>`<option value="${i}"${i==S.c?" selected":""}>${i+1}. ${esc(c.t)}</option>`).join("");
- // auto-advance through non-question lines
- while(s.n<its.length&&!its[s.n].opts)s.n++;
- const qs=its.filter(x=>x.opts),done=Object.keys(s.r).length,right=Object.values(s.r).filter(v=>v).length;
- $("pb").style.width=(done/qs.length*100)+"%";
- $("stat").innerHTML=`<span>${done}/${qs.length} lines · ${right} right first time</span><button id="reset">Restart</button>`;
- // group finished lines into sections (Notion toggles); the current section stays open
- const secs=[];let cur=null;
- for(let j=0;j<s.n&&j<its.length;j++){const it=its[j];if(/^h[12]$/.test(it.k)||!cur){let pre="";if(cur&&!cur.rows.length&&/^h/.test(cur.h.k)){secs.pop();pre=cur.pre+lineHTML(cur.h)}cur={h:it,rows:[],q:0,m:0,pre};secs.push(cur);if(/^h[12]$/.test(it.k))continue}cur.rows.push(lineHTML(it,s.r[j]));if(s.r[j]!=null){cur.q++;if(s.r[j]===0)cur.m++}}
+ const n=Math.min(s.n,ch.qs.length),right=Object.values(s.r).filter(v=>v===1).length;
+ $("pb").style.width=(100*n/ch.qs.length)+"%";
+ $("stat").innerHTML=`<span>${n}/${ch.qs.length} questions · ${right} right first time</span><button id="reset">Restart</button>`;
+ const q=ch.qs[n],ui=q?q.unit:ch.units.length;
+ // finished units -> collapsed toggles grouped by h1/h2
+ const groups=[];let g=null;
+ for(let u=0;u<ui;u++)for(const si of ch.units[u]){const sec=ch.secs[si];
+  if(!g||(sec.h&&/^h[12]$/.test(sec.h.k)&&(g.body.length||g.lead))){g={t:sec.h?sec.h.x:"Start",body:[],q:0,m:0,lead:""};groups.push(g)}
+  g.body.push(secHTML(sec));sec.qs.forEach(x=>{g.q++;if(s.r[x.id]===0)g.m++})}
  const open=new Set(S.open||[]);
- let h=secs.map((x,k)=>{const head=/^h/.test(x.h.k)?fmt(x.h.x):"Start";if(k==secs.length-1)return `<div class="cur">${x.pre}${/^h/.test(x.h.k)?lineHTML(x.h):""}${x.rows.join("")}</div>`;
-  return `${x.pre}<details class="sec" data-k="${k}"${open.has(k)?" open":""}><summary><span>${head}</span><small>${x.q} lines${x.m?` · ${x.m} missed`:""}</small></summary><div class="in">${x.rows.join("")}</div></details>`}).join("");
+ let h=groups.map((x,k)=>`<details class="sec" data-k="${k}"${open.has(k)?" open":""}><summary><span>${fmt(x.t)}</span><small>${x.q} Qs${x.m?` · ${x.m} missed`:""}</small></summary><div class="in">${x.body.join("")}</div></details>`).join("");
+ if(q)h+=`<div class="cur"><p class="lbl">Read this, then answer the questions below</p>${ch.units[ui].map(si=>secHTML(ch.secs[si])).join("")}</div>`;
  $("doc").innerHTML=h;
  $("doc").querySelectorAll("details.sec").forEach(d=>d.addEventListener("toggle",()=>{const o=new Set(S.open||[]);d.open?o.add(+d.dataset.k):o.delete(+d.dataset.k);S.open=[...o];save()}));
- if(s.n>=its.length){const miss=qs.filter(x=>s.r[x.i]===0).length;
-  $("q").innerHTML=`<div class="done"><b>Chapter finished.</b> ${right} of ${qs.length} right first time. ${miss?`Lines with a dashed edge above are the ${miss} you missed — read them once more.`:""}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${S.c<CH.length-1?`<button class="go" data-c="${S.c+1}">Next chapter</button>`:""}<button id="reset">Start chapter again</button></div></div>`}
- else $("q").innerHTML=qHTML(its[s.n]);
- if(scroll)$("q").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+ tried=[];
+ if(!q){const missed=ch.qs.filter(x=>s.r[x.id]===0);
+  $("q").innerHTML=`<div class="done"><b>Chapter finished.</b> ${right} of ${ch.qs.length} right first time.${missed.length?`<p class="lbl">Revise these:</p>`+missed.map(x=>`<div class="l li">${fmt(x.q)} <b>${fmt(x.a)}</b></div>`).join(""):""}${S.c<CH.length-1?`<button class="go" id="nextch">Next chapter</button>`:""}</div>`;return}
+ const inUnit=ch.qs.filter(x=>x.unit==ui),k=inUnit.indexOf(q)+1;
+ const opts=shuf([q.a,...q.w.slice(0,3)],n*7+S.c*131+3);
+ $("q").innerHTML=`<div class="q"><div class="k">Question ${k} of ${inUnit.length} · ${fmt(q.sec.h?q.sec.h.x:"")}</div><div class="s">${fmt(q.q)}</div><div class="opts">${opts.map((o,i)=>`<button data-o="${i}">${fmt(o)}</button>`).join("")}</div><div class="fb" id="fb" aria-live="polite"></div></div>`;
+ $("q").dataset.opts=JSON.stringify(opts);
+ if(scroll)(k==1?$("doc").querySelector(".cur"):$("q")).scrollIntoView({block:"start",behavior:"smooth"});
 }
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.c){S.c=+b.dataset.c;S.open=[];save();render(false);scrollTo(0,0);return}
- if(b.id=="reset"){S.p[CH[S.c].id]={n:0,r:{}};save();render(false);scrollTo(0,0);return}
- if(b.id=="next"){st().n++;save();render(true);return}
- if(b.dataset.o!=null){const s=st(),it=CH[S.c].items[s.n],v=it.opts[+b.dataset.o],ok=v===it.ans;
-  if(s.r[s.n]==null)s.r[s.n]=ok?1:0;save();
-  if(ok){document.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);b.classList.add("ok");setTimeout(()=>{s.n++;save();render(true)},450)}
-  else{b.classList.add("no");b.disabled=true;$("fb").innerHTML=`<div class="fb">Not this one. Try again — the line must read exactly as in your notes.</div>`}}
-});
-document.getElementById("chap").addEventListener("change",e=>{S.c=+e.target.value;S.open=[];save();render(false);scrollTo(0,0)});
-document.addEventListener("keydown",e=>{if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll("[data-o]")[+e.key-1];if(b&&!b.disabled)b.click()}});
+function pick(i){
+ const ch=CH[S.c],s=st(),q=ch.qs[s.n];if(!q)return;
+ const opts=JSON.parse($("q").dataset.opts),b=$("q").querySelector(`[data-o="${i}"]`);if(!b||b.disabled)return;
+ if(opts[i]===q.a){
+  if(!(q.id in s.r))s.r[q.id]=tried.length?0:1;
+  b.classList.add("ok");$("q").querySelectorAll("[data-o]").forEach(x=>x.disabled=true);
+  $("fb").innerHTML=`Correct. <button class="go" id="next">Continue</button>`;$("next").focus();
+ }else{s.r[q.id]=0;tried.push(i);b.classList.add("no");b.disabled=true;$("fb").textContent="Not this one. Try again."}
+ save();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]");if(!b)return;
+ if(b.dataset.o!=null)return pick(+b.dataset.o);
+ if(b.id=="next"){const s=st(),u=CH[S.c].qs[s.n].unit;s.n++;save();const nq=CH[S.c].qs[s.n];render(true);if(nq&&nq.unit!=u)$("doc").querySelector(".cur")?.scrollIntoView({block:"start",behavior:"smooth"});return}
+ if(b.id=="reset"){if(confirm("Start this chapter again? Your progress in it will be cleared.")){S.p[CH[S.c].id]={n:0,r:{}};S.open=[];save();render(false);scrollTo(0,0)}return}
+ if(b.id=="nextch"){S.c++;S.open=[];save();render(false);scrollTo(0,0)}});
+$("chap").addEventListener("change",e=>{S.c=+e.target.value;S.open=[];save();render(false);scrollTo(0,0)});
+document.addEventListener("keydown",e=>{if(e.target.tagName=="SELECT")return;if(/^[1-4]$/.test(e.key))pick(+e.key-1);else if(e.key=="Enter"&&$("next")){e.preventDefault();$("next").click()}});
 render(false);
 }
 </script>
