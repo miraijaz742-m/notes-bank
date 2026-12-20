@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diode quest</title>
+<meta name="claude:search" content="A quiz game on signals, semiconductors, diodes, breakdown, Zener regulators, photodiodes and rectifiers. Players clear ten levels in order, one question at a time, with three lives, points, streak bonuses and a per-question timer. Minimal black, white and grey Notion-style look, like a flashcard arcade game.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#37352f,#e6e6e4);--mute:light-dark(#787774,#9b9b9b);--line:light-dark(#e9e9e7,#2f2f2f);--hov:light-dark(#f1f1ef,#252525);--soft:light-dark(#f7f7f5,#202020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+.w{max-width:640px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.1;margin:0 0 4px}
+h2{font-size:24px;margin:0 0 6px}
+.m{color:var(--mute)}
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:18px;font-weight:600}
+.hud span{white-space:nowrap}
+.tm{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}.tm i{display:block;height:100%;background:var(--ink);width:100%}
+.card{border:1px solid var(--line);border-radius:8px;padding:22px 18px;background:var(--bg)}
+.qt{font-size:20px;line-height:1.45;margin:6px 0 16px}
+.opts{display:grid;gap:8px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.opts button,.lv button{text-align:left;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.opts button:hover:not(:disabled),.lv button:hover:not(:disabled){background:var(--hov)}
+.opts button.ok{border:2px solid var(--ink);font-weight:600}.opts button.ok::after{content:"  ✓"}
+.opts button.no{border-style:dashed;color:var(--mute)}.opts button.no::after{content:"  ✗"}
+input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);margin-bottom:8px}
+.big{min-height:48px;padding:0 20px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.ghost{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.fb{margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:6px}
+.lv{display:grid;gap:8px;margin:20px 0}
+.lv button{display:flex;justify-content:space-between;gap:10px}
+.lv button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.03)}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style></head><body>
+<div class="w" id="app"><h1>Diode quest</h1><p class="m">Loading…</p></div>
+<script>
+{
+const T=[
+{t:"Signals",b:[
+["A ___ is a physical quantity that carries information about a phenomenon or system.",["signal"]],
+["A signal is generally represented as a function of ___.",["time|space"]],
+["The two main types of signals are ___ and ___.",["analog|analogue","digital"]],
+["The amplitude of an analog signal varies ___ with time.",["continuously|smoothly"]],
+["An analog signal can have an ___ number of values within a range.",["infinite"]],
+["Analog signals are ___ sensitive to noise than digital signals.",["more"]],
+["A digital signal represents information using ___ values.",["discrete"]],
+["Digital signals usually use the binary values ___ and ___.",["0","1"]],
+["A digital signal switches between ___ levels instead of varying continuously.",["fixed|discrete"]],
+["Human voice is an example of an ___ signal.",["analog|analogue"]],
+["Computer data is an example of a ___ signal.",["digital"]]],
+m:[
+["A signal whose amplitude changes smoothly with time is:",["Digital","Analog","Binary","Discrete"],1],
+["Which is NOT an analog signal?",["Temperature","Sound waves","Computer data","Human voice"],2],
+["Digital signals are discrete in:",["Amplitude","Colour","Temperature","Resistance"],0],
+["Which is easier to store and process with digital circuits?",["Analog","Digital","Both equally","Neither"],1],
+["Radio broadcasting and audio amplification use:",["Digital signals","Analog signals","Binary codes","Microprocessors"],1],
+["Compared with analog signals, digital signals have:",["More noise sensitivity","Less noise sensitivity","Infinite values","No fixed levels"],1],
+["Microprocessors work with:",["Analog signals","Digital signals","Sound waves","Ions"],1]]},
+{t:"Charge carriers",b:[
+["Particles that carry charge and produce current are called charge ___.",["carriers"]],
+["The three main charge carriers are electrons, ___ and ___.",["holes|ions","ions|holes"]],
+["Electrons carry a ___ charge.",["negative"]],
+["A hole is the ___ of an electron in the valence band.",["absence"]],
+["A hole behaves like a ___ charged carrier.",["positively|positive"]],
+["Holes are mainly found in ___ materials.",["semiconductor"]],
+["Positively charged ions are called ___.",["cations"]],
+["Negatively charged ions are called ___.",["anions"]],
+["Cations form by ___ electrons.",["losing"]],
+["Ions are responsible for conduction in ___ solutions.",["electrolyte|electrolytic"]]],
+m:[
+["The effective charge of a hole is:",["−1.6×10⁻¹⁹ C","+1.6×10⁻¹⁹ C","Zero","+3.2×10⁻¹⁹ C"],1],
+["Current in a metal conductor is mainly due to:",["Holes","Ions","Electrons","Protons"],2],
+["Conduction in electrolytes is due to:",["Holes","Ions","Neutrons","Photons"],1],
+["An atom that gains electrons becomes:",["An anion","A cation","A hole","Neutral"],0],
+["Na⁺ is an example of:",["An anion","A cation","A hole","An electron"],1]]},
+{t:"P-type and N-type",b:[
+["Semiconductors have two charge carriers: electrons and ___.",["holes"]],
+["A P-type semiconductor is formed by adding a ___ impurity.",["trivalent"]],
+["An N-type semiconductor is formed by adding a ___ impurity.",["pentavalent"]],
+["In P-type material the majority carriers are ___.",["holes"]],
+["In N-type material the majority carriers are ___.",["electrons"]],
+["Boron, aluminium and gallium are ___ impurities.",["trivalent"]],
+["In P-type material the minority carriers are ___.",["electrons"]]],
+m:[
+["A trivalent impurity produces:",["N-type","P-type","Intrinsic","Insulator"],1],
+["Which is a pentavalent impurity?",["Boron","Gallium","Arsenic","Aluminium"],2],
+["In N-type, conduction is mainly due to:",["Holes","Electrons","Ions","Protons"],1],
+["Adding phosphorus to silicon gives:",["P-type","N-type","Insulator","Conductor"],1],
+["Minority carriers in N-type are:",["Electrons","Holes","Ions","None"],1]]},
+{t:"Diode and biasing",b:[
+["A diode is a ___-terminal semiconductor device.",["two|2"]],
+["A diode allows current in ___ direction only.",["one|1"]],
+["The region at the junction with no free carriers is the ___ region.",["depletion"]],
+["The depletion region acts as a ___ barrier.",["potential"]],
+["In forward bias, the P-side connects to the ___ terminal.",["positive|+ve|+"]],
+["Forward bias ___ the barrier.",["reduces|lowers|decreases"]],
+["Reverse bias ___ the barrier.",["increases|raises"]],
+["The small current in reverse bias is called ___ current.",["leakage"]],
+["Cut-in voltage of silicon is about ___ V.",["0.7"]],
+["Cut-in voltage of germanium is about ___ V.",["0.3"]]],
+m:[
+["In reverse bias, the N-side connects to the:",["Negative terminal","Positive terminal","Ground only","Nothing"],1],
+["Forward bias causes:",["Large current","No current","Leakage only","Breakdown"],0],
+["The minimum voltage for a diode to conduct is the:",["Breakdown voltage","Cut-in voltage","Zener voltage","Peak voltage"],1],
+["The depletion region contains:",["Many free electrons","No free carriers","Only holes","Moving ions"],1]]},
+{t:"I–V, Shockley and models",b:[
+["The I–V characteristic plots diode ___ against diode voltage.",["current"]],
+["For V below Vγ, the current is almost ___.",["zero"]],
+["Shockley equation: I = Iₛ(e^(V/ηV_T) − ___).",["1"]],
+["Iₛ is the reverse ___ current.",["saturation"]],
+["η is the ___ factor.",["ideality"]],
+["Thermal voltage V_T at room temperature is about ___ mV.",["26"]],
+["The ___ model treats the diode as perfect with zero drop when ON.",["ideal"]],
+["The piecewise linear model adds a small series ___.",["resistance"]]],
+m:[
+["In the Shockley equation, V_T is the:",["Threshold voltage","Thermal voltage","Total voltage","Terminal voltage"],1],
+["The most accurate of the three models is:",["Ideal","Constant voltage drop","Piecewise linear","All equal"],2],
+["An ideal diode's forward drop is:",["0.7 V","0.3 V","0 V","26 mV"],2],
+["In reverse bias, the I–V graph shows:",["Large current","Very small leakage current","Zero voltage","Exponential rise"],1],
+["The value of η lies between about:",["0 and 0.5","1 and 2","5 and 10","26 and 52"],1]]},
+{t:"Breakdown",b:[
+["A sudden large rise in reverse current is called ___.",["breakdown"]],
+["Both breakdown types occur under ___ bias.",["reverse"]],
+["Zener breakdown occurs in ___ doped diodes.",["heavily"]],
+["Avalanche breakdown occurs in ___ doped diodes.",["lightly"]],
+["Zener breakdown has a ___ depletion region.",["thin|narrow"]],
+["The mechanism of Zener breakdown is ___.",["tunnelling|tunneling"]],
+["The mechanism of avalanche breakdown is impact ___.",["ionization|ionisation"]],
+["Zener breakdown occurs at ___ reverse voltage.",["low"]]],
+m:[
+["Tunnelling is associated with:",["Avalanche breakdown","Zener breakdown","Forward bias","Rectification"],1],
+["Impact ionization is associated with:",["Zener breakdown","Avalanche breakdown","Photodiode","Doping"],1],
+["A heavily doped diode has a:",["Wide depletion region","Thin depletion region","No depletion region","Variable region"],1],
+["Avalanche breakdown occurs at:",["Low reverse voltage","High reverse voltage","Forward voltage","Zero voltage"],1],
+["Light doping leads to:",["Thin region, Zener","Wide region, avalanche","No breakdown","Forward conduction"],1]]},
+{t:"Zener regulator",b:[
+["A Zener diode is designed to work in the reverse ___ region.",["breakdown"]],
+["A Zener diode is used as a voltage ___.",["regulator"]],
+["It is connected in ___ bias across the load.",["reverse"]],
+["The output voltage is approximately ___.",["vz|v_z|zener voltage"]],
+["If input voltage rises, the Zener current ___.",["increases|rises"]],
+["A Zener diode gives a stable ___ voltage.",["reference"]]],
+m:[
+["In a regulator, the Zener diode is connected:",["Forward bias, in series","Reverse bias, across the load","Forward bias, across the load","In series, unbiased"],1],
+["Output voltage of a Zener regulator is:",["V_in","≈ V_Z","0.7 V","Zero"],1],
+["When the input voltage drops, the Zener current:",["Increases","Decreases","Stays the same","Reverses"],1],
+["Which is NOT a Zener application?",["Voltage regulation","Reference voltage","Light detection","Surge protection"],2]]},
+{t:"Photodiode",b:[
+["A photodiode converts ___ energy into electric current.",["light"]],
+["A photodiode normally works in ___ bias.",["reverse"]],
+["It works on the ___ effect.",["photoelectric"]],
+["Light on the junction creates electron-___ pairs.",["hole"]],
+["The reverse current produced by light is called ___.",["photocurrent"]],
+["More light intensity gives ___ photocurrent.",["more|higher|greater"]]],
+m:[
+["A photodiode is mainly used to:",["Regulate voltage","Detect light","Rectify AC","Amplify sound"],1],
+["Photocurrent in a photodiode is a:",["Forward current","Reverse current","Breakdown current","Displacement current"],1],
+["Remote-control receivers use:",["Zener diodes","Photodiodes","Rectifiers","Transformers"],1],
+["If light intensity doubles, photocurrent:",["Decreases","Increases","Becomes zero","Is unchanged"],1]]},
+{t:"Rectifiers",b:[
+["Rectification converts ___ into ___.",["ac","dc"]],
+["The two types are half-wave and ___-wave.",["full"]],
+["A half-wave rectifier uses ___ diode.",["one|1"]],
+["A bridge rectifier uses ___ diodes.",["four|4"]],
+["In a bridge rectifier, ___ diodes conduct in each half-cycle.",["two|2"]],
+["A bridge rectifier does not need a ___ transformer.",["centre-tapped|center-tapped|centre tapped|center tapped"]],
+["The output of a rectifier is ___ DC.",["pulsating"]],
+["In a half-wave rectifier, the diode blocks during the ___ half-cycle.",["negative"]]],
+m:[
+["A half-wave rectifier uses:",["Both half-cycles","One half-cycle","No cycles","Only DC"],1],
+["Number of diodes in a bridge rectifier:",["1","2","4","6"],2],
+["A centre-tapped full-wave rectifier uses:",["1 diode","2 diodes","4 diodes","3 diodes"],1],
+["In a full-wave rectifier, load current flows:",["In alternating directions","In the same direction","Only in the positive half","Not at all"],1],
+["Main advantage of a bridge rectifier:",["No centre-tapped transformer needed","Uses one diode","Pure DC output","No diodes"],0]]},
+{t:"Ripple and efficiency",b:[
+["Ripple factor = RMS of the ___ component ÷ ___ component.",["ac","dc"]],
+["γ = √((I_rms/I_dc)² − ___).",["1"]],
+["Ripple factor of a half-wave rectifier is ___.",["1.21"]],
+["Ripple factor of a full-wave rectifier is ___.",["0.482|0.48"]],
+["A lower ripple factor means a ___ DC output.",["smoother"]],
+["Efficiency = DC output power ÷ ___ input power × 100%.",["ac"]],
+["Maximum efficiency of a half-wave rectifier is ___%.",["40.6"]],
+["Maximum efficiency of a full-wave rectifier is ___%.",["81.2"]]],
+m:[
+["Ripple factor of a full-wave rectifier:",["1.21","0.482","0.812","0.406"],1],
+["Higher efficiency means:",["Worse conversion","Better AC-to-DC conversion","More ripple","More diodes"],1],
+["Max efficiency of a half-wave rectifier:",["81.2%","40.6%","100%","48.2%"],1],
+["Which gives smoother output?",["Half-wave","Full-wave","Equal","Neither"],1],
+["Ripple factor measures:",["DC power","Unwanted AC in the DC output","Diode current","Frequency"],1]]}
+];
+const K="diode-quest-v1",SEC=25,PASS=0.7;
+let P={best:{},stars:{}};try{Object.assign(P,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>s.toLowerCase().replace(/\s+/g," ").replace(/[.\s]+$/,"").trim();
+const shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const open=i=>i===0||(P.stars[i-1]||0)>0;
+let G=null,timer=null;
+function menu(){
+ clearInterval(timer);G=null;
+ const tot=Object.values(P.best).reduce((a,b)=>a+b,0);
+ app.innerHTML=`<h1>Diode quest</h1><p class="m">Clear each level in order. You have 3 lives and ${SEC} seconds per question. Get 70% right to unlock the next level. Streaks give bonus points.</p>
+ <p><b>Total best score: ${tot}</b></p>
+ <div class="lv">${T.map((t,i)=>`<button data-lv="${i}" ${open(i)?"":"disabled"}><span>${open(i)?"":"Locked · "}Level ${i+1} · ${esc(t.t)}</span><span>${"★".repeat(P.stars[i]||0)}${"☆".repeat(3-(P.stars[i]||0))} ${P.best[i]?P.best[i]+" pts":""}</span></button>`).join("")}</div>
+ <button class="ghost" id="reset">Reset progress</button>`;
+}
+function start(i){
+ const t=T[i];
+ const qs=shuf([...t.b.map(q=>({k:"b",q})),...t.m.map(q=>({k:"m",q}))]);
+ G={i,qs,n:0,lives:3,score:0,streak:0,right:0,locked:false};ask();
+}
+function hud(){return `<div class="hud"><span>Level ${G.i+1}</span><span>${"♥".repeat(G.lives)}${"♡".repeat(3-G.lives)}</span><span>${G.score} pts</span><span>Streak ${G.streak}</span><span class="m">${G.n+1}/${G.qs.length}</span></div><div class="tm"><i id="tb"></i></div>`}
+function ask(){
+ const x=G.qs[G.n];G.locked=false;
+ let body;
+ if(x.k==="m"){const ord=shuf([0,1,2,3]);body=`<p class="qt">${esc(x.q[0])}</p><div class="opts">${ord.map(o=>`<button data-o="${o}">${esc(x.q[1][o])}</button>`).join("")}</div>`}
+ else{let n=0;body=`<p class="qt">${esc(x.q[0]).replace(/___/g,()=>"<b>[ "+(++n)+" ]</b>")}</p><form id="f">${x.q[1].map((_,j)=>`<input id="b${j}" autocomplete="off" placeholder="Blank ${j+1}">`).join("")}<button class="big">Submit</button></form>`}
+ app.innerHTML=hud()+`<div class="card pop" id="card">${body}<div id="fb"></div></div><div class="row"><button class="ghost" id="quit">Quit to levels</button></div>`;
+ app.querySelector("input")?.focus();
+ let left=SEC*10;const tb=document.getElementById("tb");clearInterval(timer);
+ timer=setInterval(()=>{left--;tb.style.width=left/(SEC*10)*100+"%";if(left<=0)judge(false,"Time's up!")},100);
+}
+function judge(ok,msg){
+ if(G.locked)return;G.locked=true;clearInterval(timer);
+ const x=G.qs[G.n],card=document.getElementById("card");
+ if(ok){G.streak++;G.right++;const pts=10+Math.min(G.streak-1,5)*2;G.score+=pts;msg=`Correct! +${pts}${G.streak>1?" (streak "+G.streak+")":""}`}
+ else{G.lives--;G.streak=0;card.classList.remove("pop");card.classList.add("shake");
+  const ans=x.k==="m"?x.q[1][x.q[2]]:x.q[1].map(a=>a.split("|")[0]).join(", ");msg=(msg||"Wrong.")+" Answer: "+ans}
+ if(x.k==="m")app.querySelectorAll("[data-o]").forEach(b=>{b.disabled=true;if(+b.dataset.o===x.q[2])b.classList.add("ok")});
+ app.querySelectorAll("#f input,#f button").forEach(e=>e.disabled=true);
+ const last=G.lives<=0||G.n>=G.qs.length-1;
+ document.getElementById("fb").innerHTML=`<div class="fb">${esc(msg)}</div><div class="row"><button class="big" id="go">${last?"See result":"Next"}</button></div>`;
+ document.getElementById("go").focus();
+ document.getElementById("hud")?.remove();
+ app.querySelector(".hud").outerHTML=hud().split('<div class="tm">')[0];
+}
+function next(){if(G.lives<=0||G.n>=G.qs.length-1)return end();G.n++;ask()}
+function end(){
+ clearInterval(timer);const pct=G.right/G.qs.length,won=G.lives>0&&pct>=PASS;
+ const st=won?(pct>=0.95?3:pct>=0.85?2:1):0;
+ if(st>(P.stars[G.i]||0))P.stars[G.i]=st;if(won&&G.score>(P.best[G.i]||0))P.best[G.i]=G.score;save();
+ app.innerHTML=`<h2>${won?"Level cleared!":G.lives<=0?"Out of lives":"Not quite"}</h2>
+ <p class="qt">${"★".repeat(st)}${"☆".repeat(3-st)}</p>
+ <p>${G.right} of ${G.qs.length} correct · ${G.score} points</p>
+ <p class="m">${won?"":"You need 70% with at least one life left. Try again."}</p>
+ <div class="row">${won&&G.i<T.length-1?`<button class="big" data-lv="${G.i+1}">Next level: ${esc(T[G.i+1].t)}</button>`:""}<button class="ghost" data-lv="${G.i}">Replay level</button><button class="ghost" id="quit">All levels</button></div>`;
+}
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.lv)start(+b.dataset.lv);
+ else if(b.id==="quit")menu();
+ else if(b.id==="go")next();
+ else if(b.id==="reset"){if(b.dataset.c){P={best:{},stars:{}};save();menu()}else{b.dataset.c=1;b.textContent="Tap again to reset everything"}}
+ else if(b.dataset.o&&!G.locked){const ok=+b.dataset.o===G.qs[G.n].q[2];if(!ok)b.classList.add("no");judge(ok)}
+});
+app.addEventListener("submit",e=>{e.preventDefault();const x=G.qs[G.n];const v=x.q[1].map((_,j)=>document.getElementById("b"+j).value);
+ if(v.every(s=>!s.trim()))return;
+ judge(v.every((s,j)=>x.q[1][j].split("|").map(norm).includes(norm(s))))});
+menu();
+}
+</script></body></html>
