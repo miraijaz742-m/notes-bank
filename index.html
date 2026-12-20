@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Notes bank</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#37352f,#e6e6e4);--mute:light-dark(#787774,#9b9b9b);--line:light-dark(#e9e9e7,#2f2f2f);--hov:light-dark(#f1f1ef,#252525)}
@@ -12,8 +12,22 @@ p{color:var(--mute);margin:0 0 24px}
 .w>a:hover{background:var(--hov)}.w>a b{display:block;font-size:18px}.w>a span{color:var(--mute);font-size:15px}
 .site{position:sticky;top:0;z-index:9;display:flex;gap:4px;align-items:center;padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}.site b{margin-right:auto;padding-right:12px;white-space:nowrap}.site a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:0;margin:0;border-radius:4px;color:var(--mute);text-decoration:none;font-size:15px}.site a:hover{background:var(--hov)}.site a[aria-current]{color:var(--ink);background:var(--hov);font-weight:600}
 @media(max-width:640px){.site{padding:4px 8px;gap:2px}.site b{display:none}.site a{padding:0 10px;font-size:14px}}
+
+.tabbar{display:none}
+@media(max-width:640px){
+ .site{display:none}
+ .tabbar{border-bottom:0;display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:500;border-radius:8px;-webkit-tap-highlight-color:transparent}
+ .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .tabbar a[aria-current]{color:var(--ink);font-weight:700}
+ .tabbar a[aria-current] svg{stroke-width:2.4}
+ .tabbar a:active{background:var(--hov)}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .top{top:0!important}
+}
 </style></head><body>
-<nav class="site"><b>Notes bank</b><a href="index.html" aria-current="page">Home</a><a href="learn.html">Learn by MCQ</a><a href="quiz.html">Practice quiz</a><a href="game.html">Diode quest</a></nav><div class="w">
+<nav class="site"><b>Notes bank</b><a href="index.html" aria-current="page">Home</a><a href="learn.html">Learn by MCQ</a><a href="quiz.html">Practice quiz</a><a href="game.html">Diode quest</a></nav>
+<nav class="tabbar" aria-label="Sections"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="learn.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>Learn</a><a href="quiz.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Quiz</a><a href="game.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/></svg>Game</a></nav><div class="w">
 <h1>Notes bank</h1>
 <p>Practice for signals, semiconductors, diodes, breakdown, Zener regulators, photodiodes and rectifiers.</p>
 <a href="learn.html"><b>Learn by MCQ</b><span>All 4 Notion chapters, line by line. Every line is an MCQ in your own words.</span></a>
