@@ -41,15 +41,43 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .fb{margin-top:10px;font-size:15px}
 .go{margin-top:10px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .done{margin:24px 0;padding:16px;background:var(--soft);border-radius:8px}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pick{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
+.pick label{font-size:14px;color:var(--mute)}
+select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 10px;flex:1}
+.top{position:sticky;top:53px;z-index:8;background:var(--bg);padding:6px 0 8px;border-bottom:1px solid var(--line)}
+details.sec{border-radius:4px;margin:2px 0}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:8px 4px;border-radius:4px;font-weight:600;min-height:44px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";color:var(--mute);transition:transform .15s;flex:none}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary:hover{background:var(--hov)}
+details.sec>summary small{margin-left:auto;color:var(--mute);font-weight:400;white-space:nowrap}
+details.sec>.in{padding:0 0 8px 22px}
+.cur{margin-top:8px}
+.cur .lbl{font-size:13px;color:var(--mute);margin:14px 0 0}
+@media(max-width:640px){
+ .site{padding:4px 8px;gap:2px}.site b{display:none}.site a{padding:0 10px;font-size:14px}
+ .w{padding:16px 14px 100px}
+ h1.t{font-size:26px}.intro{display:none}
+ .top{top:49px}
+ .h1{font-size:21px;margin:20px 0 4px}.h2{font-size:18px;margin:16px 0 2px}.h3{font-size:16px}
+ .tr{display:block;padding:8px 0}.tr>span{display:block;padding:1px 0}.tr>span[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-size:13px}
+ .th{display:none}
+ details.sec>summary small{white-space:normal;text-align:right;max-width:38%;font-size:12px}
+ .q{margin:12px -4px;padding:14px}
+ .q .s{font-size:17px}
+ .opts button{min-height:52px;font-size:16px}
+ .eq{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){details.sec>summary::before{transition:none}}
 </style></head><body>
 <nav class="site"><b>Notes bank</b><a href="index.html">Home</a><a href="learn.html" aria-current="page">Learn by MCQ</a><a href="quiz.html">Practice quiz</a><a href="game.html">Diode quest</a></nav>
 <div class="w">
 <h1 class="t">Learn by MCQ</h1>
-<p class="m">Your notes, one line at a time. Each line becomes an MCQ in the same words; answer it and the line joins the notes below, so you learn the whole chapter in its flow.</p>
-<div class="tabs" id="tabs"></div>
-<div class="bar"><i id="pb"></i></div>
-<div class="stat" id="stat"></div>
+<p class="m intro">Your notes, one line at a time. Each line becomes an MCQ in the same words; answer it and the line joins the notes below, so you learn the whole chapter in its flow.</p>
+<div class="pick"><label for="chap">Chapter</label><select id="chap"></select></div>
+<div class="top"><div class="bar"><i id="pb"></i></div><div class="stat" id="stat"></div></div>
 <div id="doc"></div>
 <div id="q"></div>
 </div>
@@ -93,8 +121,8 @@ function build(ch){
   c.sort((x,y)=>Math.abs(x.length-ans.length)-Math.abs(y.length-ans.length));c=shuf(c.slice(0,8)).slice(0,n);return c};
  L.forEach((l,i)=>{
   seed=i*7919+ch.id.length*31+1;
-  const it={k:l.k,x:l.x,i};
   if(/^h/.test(l.k)){head=clean(l.x);th=null}
+  const it={k:l.k,x:l.x,i,hd:head};
   if(l.k=="c")ctx=l.x;
   if(l.k=="th")th=l.x.split(" | ");
   if(/^(h|c|th)/.test(l.k)){out.push(it);return}
@@ -147,35 +175,41 @@ function lineHTML(it,res){
  if(it.k=="c")return `<div class="l c">${fmt(it.x)}</div>`;
  if(it.k=="th")return `<div class="l tr th">${it.x.split(" | ").map(c=>`<span>${fmt(c)}</span>`).join("")}</div>`;
  if(it.k=="eq")return `<div class="l eq${miss}">${tex(it.x,true)}</div>`;
- if(it.k=="tr")return `<div class="l tr${miss}">${it.cells.map((c,j)=>`<span>${j==it.col?hl(c):fmt(c)}</span>`).join("")}</div>`;
+ if(it.k=="tr")return `<div class="l tr${miss}">${it.cells.map((c,j)=>`<span${it.th&&it.th[j]?` data-l="${esc(it.th[j])}"`:""}>${j==it.col?hl(c):fmt(c)}</span>`).join("")}</div>`;
  const body=it.pre!=null?fmt(it.pre)+hl(it.ans)+fmt(it.post):hl(it.x);
  return `<div class="l${it.k=="li"?" li":""}${miss}">${body}</div>`;
 }
 function qHTML(it){
  let stem;
- if(it.k=="tr")stem=`<div class="tr th">${it.th?it.th.map(c=>`<span>${fmt(c)}</span>`).join(""):""}</div><div class="tr">${it.cells.map((c,j)=>`<span>${j==it.col?'<span class="blank">&nbsp;</span>':fmt(c)}</span>`).join("")}</div>`;
+ if(it.k=="tr")stem=`<div class="tr th">${it.th?it.th.map(c=>`<span>${fmt(c)}</span>`).join(""):""}</div><div class="tr">${it.cells.map((c,j)=>`<span${it.th&&it.th[j]?` data-l="${esc(it.th[j])}"`:""}>${j==it.col?'<span class="blank">&nbsp;</span>':fmt(c)}</span>`).join("")}</div>`;
  else if(it.pre!=null)stem=fmt(it.pre)+'<span class="blank">&nbsp;</span>'+fmt(it.post);
  else stem=fmt(it.stem);
  const o=it.opts.map((x,j)=>`<button data-o="${j}">${it.k=="eq"?tex(x,false):fmt(x)}</button>`).join("");
- return `<div class="q" id="card"><div class="k">${it.qk}</div><div class="s">${stem}</div><div class="opts">${o}</div><div id="fb"></div></div>`;
+ return `<div class="q" id="card"><div class="k">${it.qk} · ${fmt(it.hd||"")}</div><div class="s">${stem}</div><div class="opts">${o}</div><div id="fb"></div></div>`;
 }
 function render(scroll){
  const ch=CH[S.c],s=st(),its=ch.items;
- $("tabs").innerHTML=CH.map((c,i)=>`<button data-c="${i}" aria-pressed="${i==S.c}">${i+1}. ${esc(c.t)}</button>`).join("");
+ $("chap").innerHTML=CH.map((c,i)=>`<option value="${i}"${i==S.c?" selected":""}>${i+1}. ${esc(c.t)}</option>`).join("");
  // auto-advance through non-question lines
  while(s.n<its.length&&!its[s.n].opts)s.n++;
  const qs=its.filter(x=>x.opts),done=Object.keys(s.r).length,right=Object.values(s.r).filter(v=>v).length;
  $("pb").style.width=(done/qs.length*100)+"%";
- $("stat").innerHTML=`<span>${done} of ${qs.length} lines learned · ${right} right first time</span><button id="reset">Start chapter again</button>`;
- let h="";for(let j=0;j<s.n&&j<its.length;j++)h+=lineHTML(its[j],s.r[j]);
+ $("stat").innerHTML=`<span>${done}/${qs.length} lines · ${right} right first time</span><button id="reset">Restart</button>`;
+ // group finished lines into sections (Notion toggles); the current section stays open
+ const secs=[];let cur=null;
+ for(let j=0;j<s.n&&j<its.length;j++){const it=its[j];if(/^h[12]$/.test(it.k)||!cur){let pre="";if(cur&&!cur.rows.length&&/^h/.test(cur.h.k)){secs.pop();pre=cur.pre+lineHTML(cur.h)}cur={h:it,rows:[],q:0,m:0,pre};secs.push(cur);if(/^h[12]$/.test(it.k))continue}cur.rows.push(lineHTML(it,s.r[j]));if(s.r[j]!=null){cur.q++;if(s.r[j]===0)cur.m++}}
+ const open=new Set(S.open||[]);
+ let h=secs.map((x,k)=>{const head=/^h/.test(x.h.k)?fmt(x.h.x):"Start";if(k==secs.length-1)return `<div class="cur">${x.pre}${/^h/.test(x.h.k)?lineHTML(x.h):""}${x.rows.join("")}</div>`;
+  return `${x.pre}<details class="sec" data-k="${k}"${open.has(k)?" open":""}><summary><span>${head}</span><small>${x.q} lines${x.m?` · ${x.m} missed`:""}</small></summary><div class="in">${x.rows.join("")}</div></details>`}).join("");
  $("doc").innerHTML=h;
+ $("doc").querySelectorAll("details.sec").forEach(d=>d.addEventListener("toggle",()=>{const o=new Set(S.open||[]);d.open?o.add(+d.dataset.k):o.delete(+d.dataset.k);S.open=[...o];save()}));
  if(s.n>=its.length){const miss=qs.filter(x=>s.r[x.i]===0).length;
   $("q").innerHTML=`<div class="done"><b>Chapter finished.</b> ${right} of ${qs.length} right first time. ${miss?`Lines with a dashed edge above are the ${miss} you missed — read them once more.`:""}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${S.c<CH.length-1?`<button class="go" data-c="${S.c+1}">Next chapter</button>`:""}<button id="reset">Start chapter again</button></div></div>`}
  else $("q").innerHTML=qHTML(its[s.n]);
  if(scroll)$("q").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.c){S.c=+b.dataset.c;save();render(false);scrollTo(0,0);return}
+ if(b.dataset.c){S.c=+b.dataset.c;S.open=[];save();render(false);scrollTo(0,0);return}
  if(b.id=="reset"){S.p[CH[S.c].id]={n:0,r:{}};save();render(false);scrollTo(0,0);return}
  if(b.id=="next"){st().n++;save();render(true);return}
  if(b.dataset.o!=null){const s=st(),it=CH[S.c].items[s.n],v=it.opts[+b.dataset.o],ok=v===it.ans;
@@ -183,6 +217,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(ok){document.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);b.classList.add("ok");setTimeout(()=>{s.n++;save();render(true)},450)}
   else{b.classList.add("no");b.disabled=true;$("fb").innerHTML=`<div class="fb">Not this one. Try again — the line must read exactly as in your notes.</div>`}}
 });
+document.getElementById("chap").addEventListener("change",e=>{S.c=+e.target.value;S.open=[];save();render(false);scrollTo(0,0)});
 document.addEventListener("keydown",e=>{if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll("[data-o]")[+e.key-1];if(b&&!b.disabled)b.click()}});
 render(false);
 }
