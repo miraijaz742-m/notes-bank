@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn by MCQ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#37352f,#e6e6e4);--mute:light-dark(#787774,#9b9b9b);--line:light-dark(#e9e9e7,#2f2f2f);--hov:light-dark(#f1f1ef,#252525);--soft:light-dark(#f7f7f5,#202020)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+.site{position:sticky;top:0;z-index:9;display:flex;gap:4px;align-items:center;padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}.site b{margin-right:auto;padding-right:12px;white-space:nowrap}.site a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:4px;color:var(--mute);text-decoration:none;font-size:15px}.site a:hover{background:var(--hov)}.site a[aria-current]{color:var(--ink);background:var(--hov);font-weight:600}
+.w{max-width:760px;margin:0 auto;padding:32px 16px 120px}
+h1.t{font-size:clamp(28px,6vw,38px);line-height:1.15;margin:0 0 4px}
+.m{color:var(--mute)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs button{flex:none}
+button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:44px;padding:0 12px}
+button:hover:not(:disabled){background:var(--hov)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.stat{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.stat button{min-height:36px;font-size:14px}
+#doc{margin-top:18px}
+.l{padding:2px 0}
+.h1{font-size:26px;font-weight:700;margin:30px 0 6px;line-height:1.25}
+.h2{font-size:21px;font-weight:650;margin:22px 0 4px;line-height:1.3}
+.h3{font-size:18px;font-weight:600;margin:14px 0 2px}
+.c{color:var(--mute);font-style:italic}
+.li{padding-left:22px;position:relative}.li::before{content:"•";position:absolute;left:6px}
+.eq{text-align:center;padding:6px 0;overflow-x:auto}
+.tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.th{font-weight:600;border-bottom:2px solid var(--line)}
+.ans{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.l.miss{border-left:3px dashed var(--mute);padding-left:8px}.l.miss.li{padding-left:30px}.l.miss.li::before{left:14px}
+.q{border:1px solid var(--ink);border-radius:8px;padding:16px;margin:14px 0;background:var(--bg)}
+.q .k{font-size:13px;color:var(--mute);margin-bottom:6px}
+.q .s{font-size:18px;line-height:1.5;margin-bottom:12px}
+.blank{display:inline-block;min-width:5em;border-bottom:2px solid var(--ink);margin:0 2px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:10px 14px;min-height:48px;overflow-x:auto}
+.opts button.ok{border:2px solid var(--ink);font-weight:600}.opts button.ok::after{content:"  ✓"}
+.opts button.no{border-style:dashed;color:var(--mute)}.opts button.no::after{content:"  ✗"}
+.fb{margin-top:10px;font-size:15px}
+.go{margin-top:10px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.done{margin:24px 0;padding:16px;background:var(--soft);border-radius:8px}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style></head><body>
+<nav class="site"><b>Notes bank</b><a href="index.html">Home</a><a href="learn.html" aria-current="page">Learn by MCQ</a><a href="quiz.html">Practice quiz</a><a href="game.html">Diode quest</a></nav>
+<div class="w">
+<h1 class="t">Learn by MCQ</h1>
+<p class="m">Your notes, one line at a time. Each line becomes an MCQ in the same words; answer it and the line joins the notes below, so you learn the whole chapter in its flow.</p>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><i id="pb"></i></div>
+<div class="stat" id="stat"></div>
+<div id="doc"></div>
+<div id="q"></div>
+</div>
+<script src="notes.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const STOP=new Set("the a an and or of to in is are be by for with as at on from its it this that their they which when into than then each all any can also used use using while such other between under over per one two three more most only not no has have been being same both these those through without about".split(" "));
+const BAD=/^(difference|validity|applications?|important|quick|chapter|numerical|formal|explain|and\b|statement|types?\b|comparison|introduction|summary|conclusion|working|definition|explanation|mathematical|remember|advantages|procedure|principle|answer|q\.|state and|most|exam|relationship|nature|magnitude|condition|maximum power$|required|load current|charge carriers in|what is|from the|graph)/i;
+const GEN=new Set(["symbol","si unit","unit","function","examples","applications","definition","statement","main characteristic","result","question","exam tip","remember"]);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tex=(s,d)=>{try{return katex.renderToString(s,{displayMode:d,throwOnError:false})}catch(e){return esc(s)}};
+const fmt=s=>esc(s).replace(/\$([^$]+)\$/g,(_,m)=>tex(m.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"'),false));
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clean=h=>h.replace(/^(Q\.\s*)?([0-9]+(\.[0-9]+)*\.?|[A-Z]\.)\s+/,"").replace(/:$/,"").trim();
+
+function build(ch){
+ const L=ch.s.trim().split("\n").map(r=>{const i=r.indexOf("|");return{k:r.slice(0,i),x:r.slice(i+1)}});
+ // term pools
+ const lab={},terms=new Set(),labels=[],nums=new Set(),eqs=[],items=[];
+ L.forEach(l=>{
+  if(/^h/.test(l.k)){const h=clean(l.x);h.split(/\s+and\s+|\s*\(|\)\s*|:\s*/).forEach(p=>{p=p.trim();if(p.length>2&&p.split(" ").length<=4&&!BAD.test(p))terms.add(p)})}
+  const m=l.x.match(/^([^:$]{2,40}):\s+(.+)/);if(m&&(m[1].split(" ").length>4||/^(It|The|They|This|In|For|At|When)\b/.test(m[1])))m[1]="";
+  if(m&&m[1]&&!GEN.has(m[1].toLowerCase()))labels.push(m[1]);
+  if(m&&m[1]&&GEN.has(m[1].toLowerCase()))(lab[m[1].toLowerCase()]=lab[m[1].toLowerCase()]||[]).push(m[2]);
+  (l.x.replace(/\$[^$]*\$/g,"").match(/(?:≈\s*)?\d+(?:\.\d+)?\s*(?:%|V|mV|Hz|°)?/g)||[]).forEach(n=>{n=n.trim();if(n&&!/^[0-9]$/.test(n)||/[%V°]/.test(n))nums.add(n)});
+  if(l.k=="eq")eqs.push(l.x);
+ });
+ // frequent words
+ const cnt={};L.forEach(l=>{if(/^(p|li)$/.test(l.k))new Set(l.x.replace(/\$[^$]*\$/g,"").toLowerCase().match(/[a-z][a-z-]{4,}/g)||[]).forEach(w=>{if(!STOP.has(w))cnt[w]=(cnt[w]||0)+1})});
+ const T=[...terms],TL=T.map(t=>t.toLowerCase());
+ const HW=[...new Set([...T,...labels].join(" ").toLowerCase().match(/[a-z][a-z-]{3,}/g)||[])].filter(w=>!STOP.has(w));
+ const words=[...new Set(HW.concat(Object.keys(cnt).filter(w=>cnt[w]>=3)))].filter(w=>HW.includes(w));
+ // list groups
+ let gid=0,tid=0,prevK="";L.forEach(l=>{if(l.k=="li"){if(prevK!="li")gid++;l.g=gid}if(l.k=="th")tid++;if(l.k=="tr")l.t=tid;prevK=l.k});
+ const lis=L.filter(l=>l.k=="li");
+ let head="",th=null,ctx="";
+ const out=[];
+ const pick=(pool,ans,n,avoid)=>{const a=ans.toLowerCase();let c=shuf([...new Set(pool)].filter(p=>p&&p.toLowerCase()!=a&&!(avoid||"").toLowerCase().includes(p.toLowerCase())));
+  c.sort((x,y)=>Math.abs(x.length-ans.length)-Math.abs(y.length-ans.length));c=shuf(c.slice(0,8)).slice(0,n);return c};
+ L.forEach((l,i)=>{
+  seed=i*7919+ch.id.length*31+1;
+  const it={k:l.k,x:l.x,i};
+  if(/^h/.test(l.k)){head=clean(l.x);th=null}
+  if(l.k=="c")ctx=l.x;
+  if(l.k=="th")th=l.x.split(" | ");
+  if(/^(h|c|th)/.test(l.k)){out.push(it);return}
+  // build question
+  if(l.k=="eq"){
+   it.qk="Formula";it.stem=(ctx?ctx+" — ":"")+"Which formula is in your notes under “"+head+"”?";it.ctxHead=head;
+   const o=pick(eqs,l.x,3,"");it.opts=shuf([l.x,...o]);it.ans=l.x;it.math=true;ctx="";out.push(it);return}
+  ctx="";
+  if(l.k=="tr"){
+   const cells=l.x.split(" | ");const col=1+(rnd()*(cells.length-1)|0);
+   const pool=[];L.forEach(r=>{if(r.k=="tr"&&r!==l&&r.t==l.t){const c=r.x.split(" | ");if(c[col])pool.push(c[col])}});if(new Set(pool).size<4)L.forEach(r=>{if(r.k=="tr"&&r!==l&&r.t==l.t)r.x.split(" | ").slice(1).forEach(z=>pool.push(z))});if(new Set(pool).size<4)L.forEach(r=>{if(r.k=="tr"&&r!==l&&r.t!=l.t&&/\$/.test(r.x)==/\$/.test(cells[col]))pool.push(r.x.split(" | ").pop())});
+   it.cells=cells;it.col=col;it.ans=cells[col];it.qk="Table";it.th=th;
+   const o=pick(pool.slice(0,40),it.ans,3,"");it.opts=shuf([it.ans,...o]);it.math=/\$/.test(it.ans);out.push(it);return}
+  const plain=l.x;
+  // label line
+  let span=null;let m=plain.match(/^([^:$]{2,40}):\s+(.+)/);if(m&&(m[1].split(" ").length>4||/^(It|The|They|This|In|For|At|When)\b/.test(m[1])))m=null;
+  if(m){const g=m[1].toLowerCase();if(GEN.has(g)){if(m[2].split(" ").length<=10&&!/\$/.test(m[2])&&(lab[g]||[]).filter(v=>v!==m[2]).length>=3){span=[m[1].length+2,m[2]];it.pool=lab[g]}}
+   else{span=[0,m[1]];it.pool=labels}}
+  if(!span&&l.k=="li"&&plain.replace(/\$[^$]*\$/g,"x").split(" ").length<=4){
+   it.qk="List";it.stem="Which of these is listed under “"+head+"”?";it.ans=plain;
+   const o=pick(lis.filter(z=>z.g!==l.g).map(z=>z.x),plain,3,"");it.opts=shuf([plain,...o]);it.math=/\$/.test(plain);out.push(it);return}
+  if(!span){const low=plain.toLowerCase();let best=null,bs=-1e9;
+   const nm=plain.replace(/\$[^$]*\$/g,s=>" ".repeat(s.length)).match(/(≈\s*)?\d+(\.\d+)?\s*(%|mV|V|Hz|°)?/);
+   if(nm&&(nm[0].trim().length>1||/[%V°]/.test(nm[0]))){span=[nm.index,nm[0].trim()];it.pool=[...nums]}
+   else{TL.forEach((t,j)=>{const p=low.indexOf(t);if(p<0)return;const ok=(p==0||/\W/.test(low[p-1]))&&(p+t.length==low.length||/\W/.test(low[p+t.length]));if(!ok)return;const s=t.length*2-p/30;if(s>bs){bs=s;best=[p,plain.substr(p,t.length)]}});
+    if(best&&best[1].length>2){span=best;it.pool=T}
+    else{words.forEach(w=>{const re=new RegExp("\\b"+w+"\\b","i"),mm=re.exec(plain.replace(/\$[^$]*\$/g,s=>" ".repeat(s.length)));if(mm){const s=w.length*2+cnt[w];if(s>bs){bs=s;best=[mm.index,plain.substr(mm.index,w.length)]}}});
+     if(best){span=best;it.pool=HW}}}}
+  if(!span){it.qk="Statement";it.stem="Which line is in your notes under “"+head+"”?";it.ans=plain;
+   const o=pick(L.filter(z=>/^(p|li)$/.test(z.k)&&z!==l).map(z=>z.x),plain,3,"");it.opts=shuf([plain,...o]);it.math=true;out.push(it);return}
+  const [p,a]=span;const at=plain.indexOf(a,p);it.pre=plain.slice(0,at);it.post=plain.slice(at+a.length);it.ans=a;it.qk="Fill the blank";
+  let pool=(it.pool&&it.pool.length?it.pool:T);let o=pick(pool,a,3,plain);
+  if(o.length<3)o=o.concat(pick(T.concat(words),a,3-o.length,plain+o.join(" ")));
+  if(/^[A-Z]/.test(a))o=o.map(z=>z[0].toUpperCase()+z.slice(1));else if(/^[a-z]/.test(a))o=o.map(z=>/[A-Z]{2}|[A-Z]\w*\s+[A-Z]{2}/.test(z)?z:z.toLowerCase());
+  it.opts=shuf([a,...o]);it.math=/\$/.test(a);out.push(it);
+ });
+ return out;
+}
+const CH=window.CHAPTERS.map(c=>({...c,items:build(c)}));window.__CH=CH;
+const K="learn-mcq-v1";let S={c:0,p:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const st=()=>S.p[CH[S.c].id]||(S.p[CH[S.c].id]={n:0,r:{}});
+const $=id=>document.getElementById(id);
+function lineHTML(it,res){
+ const miss=res===0?" miss":"";
+ const hl=s=>`<span class="ans">${fmt(s)}</span>`;
+ if(/^h1$/.test(it.k))return `<div class="l h1">${fmt(it.x)}</div>`;
+ if(/^h2$/.test(it.k))return `<div class="l h2">${fmt(it.x)}</div>`;
+ if(/^h3$/.test(it.k))return `<div class="l h3">${fmt(it.x)}</div>`;
+ if(it.k=="c")return `<div class="l c">${fmt(it.x)}</div>`;
+ if(it.k=="th")return `<div class="l tr th">${it.x.split(" | ").map(c=>`<span>${fmt(c)}</span>`).join("")}</div>`;
+ if(it.k=="eq")return `<div class="l eq${miss}">${tex(it.x,true)}</div>`;
+ if(it.k=="tr")return `<div class="l tr${miss}">${it.cells.map((c,j)=>`<span>${j==it.col?hl(c):fmt(c)}</span>`).join("")}</div>`;
+ const body=it.pre!=null?fmt(it.pre)+hl(it.ans)+fmt(it.post):hl(it.x);
+ return `<div class="l${it.k=="li"?" li":""}${miss}">${body}</div>`;
+}
+function qHTML(it){
+ let stem;
+ if(it.k=="tr")stem=`<div class="tr th">${it.th?it.th.map(c=>`<span>${fmt(c)}</span>`).join(""):""}</div><div class="tr">${it.cells.map((c,j)=>`<span>${j==it.col?'<span class="blank">&nbsp;</span>':fmt(c)}</span>`).join("")}</div>`;
+ else if(it.pre!=null)stem=fmt(it.pre)+'<span class="blank">&nbsp;</span>'+fmt(it.post);
+ else stem=fmt(it.stem);
+ const o=it.opts.map((x,j)=>`<button data-o="${j}">${it.k=="eq"?tex(x,false):fmt(x)}</button>`).join("");
+ return `<div class="q" id="card"><div class="k">${it.qk}</div><div class="s">${stem}</div><div class="opts">${o}</div><div id="fb"></div></div>`;
+}
+function render(scroll){
+ const ch=CH[S.c],s=st(),its=ch.items;
+ $("tabs").innerHTML=CH.map((c,i)=>`<button data-c="${i}" aria-pressed="${i==S.c}">${i+1}. ${esc(c.t)}</button>`).join("");
+ // auto-advance through non-question lines
+ while(s.n<its.length&&!its[s.n].opts)s.n++;
+ const qs=its.filter(x=>x.opts),done=Object.keys(s.r).length,right=Object.values(s.r).filter(v=>v).length;
+ $("pb").style.width=(done/qs.length*100)+"%";
+ $("stat").innerHTML=`<span>${done} of ${qs.length} lines learned · ${right} right first time</span><button id="reset">Start chapter again</button>`;
+ let h="";for(let j=0;j<s.n&&j<its.length;j++)h+=lineHTML(its[j],s.r[j]);
+ $("doc").innerHTML=h;
+ if(s.n>=its.length){const miss=qs.filter(x=>s.r[x.i]===0).length;
+  $("q").innerHTML=`<div class="done"><b>Chapter finished.</b> ${right} of ${qs.length} right first time. ${miss?`Lines with a dashed edge above are the ${miss} you missed — read them once more.`:""}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${S.c<CH.length-1?`<button class="go" data-c="${S.c+1}">Next chapter</button>`:""}<button id="reset">Start chapter again</button></div></div>`}
+ else $("q").innerHTML=qHTML(its[s.n]);
+ if(scroll)$("q").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.c){S.c=+b.dataset.c;save();render(false);scrollTo(0,0);return}
+ if(b.id=="reset"){S.p[CH[S.c].id]={n:0,r:{}};save();render(false);scrollTo(0,0);return}
+ if(b.id=="next"){st().n++;save();render(true);return}
+ if(b.dataset.o!=null){const s=st(),it=CH[S.c].items[s.n],v=it.opts[+b.dataset.o],ok=v===it.ans;
+  if(s.r[s.n]==null)s.r[s.n]=ok?1:0;save();
+  if(ok){document.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);b.classList.add("ok");setTimeout(()=>{s.n++;save();render(true)},450)}
+  else{b.classList.add("no");b.disabled=true;$("fb").innerHTML=`<div class="fb">Not this one. Try again — the line must read exactly as in your notes.</div>`}}
+});
+document.addEventListener("keydown",e=>{if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll("[data-o]")[+e.key-1];if(b&&!b.disabled)b.click()}});
+render(false);
+}
+</script>
+</body></html>
